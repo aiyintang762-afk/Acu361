@@ -6,6 +6,7 @@ import { getLang, onLang, setLang, t, type Lang } from '../i18n';
 import { SITE_URL } from '../config';
 import { Viewer, VIEW_DIR, type View } from '../viewer/viewer';
 import { SearchBox } from './search';
+import { LU_LOCAL_ANATOMY, LU_LOCAL_LABEL } from '../local-anatomy-lu';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -282,6 +283,7 @@ export class Explorer {
         <dt>${esc(s.boneDistance)}</dt><dd><span class="tnum">${p.bone_distance_mm.toFixed(1)} mm</span><span class="sub">${esc(s.boneNote)}</span></dd>
       </dl>
       ${lifted ? `<p class="card-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>${esc(s.lifted)}</p>` : ''}
+      ${this.localBlock(p)}
       <div class="card-actions">
         <div class="card-nav">
           <button type="button" class="nav-btn" data-act="prev" ${prev ? '' : 'disabled'} aria-label="${esc(s.prev)}${prev ? ` ${prev.code}` : ''}" title="${esc(s.prev)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>${prev ? prev.code : ''}</button>
@@ -289,6 +291,17 @@ export class Explorer {
         </div>
         <button type="button" class="mini" data-act="link">${esc(s.copyLink)}</button>
       </div>`;
+  }
+
+  // 局部解剖（LU / 肺经 试用原型）：点选肺经穴位时，列出该穴位坐标在各层里最近的结构。
+  private localBlock(p: Point): string {
+    if (p.meridian !== 'LU') return '';
+    const la = LU_LOCAL_ANATOMY[p.code]; if (!la) return '';
+    const rows = (Object.keys(LU_LOCAL_LABEL) as (keyof typeof LU_LOCAL_LABEL)[]).map((layer) => {
+      const items = la[layer]; if (!items.length) return '';
+      return `<div class="la-row"><b>${LU_LOCAL_LABEL[layer]}</b><span>${items.slice(0, 3).map((i) => `${esc(i.zh)} <i>${i.mm.toFixed(1)} mm</i>`).join(' · ')}</span></div>`;
+    }).join('');
+    return `<section class="local-anat"><h3>局部解剖 · 肺经 <small>试用</small></h3>${rows}<p class="la-note">数值 = 到该结构表面的最近直线距离（几何量，不是进针深度）；原型数据未经专家审校。</p></section>`;
   }
   private cardClick(e: MouseEvent) {
     const b = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null; if (!b || !this.sel) return;

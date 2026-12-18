@@ -402,3 +402,12 @@ html[data-figure] .topbar, html[data-figure] .skip, html[data-figure] .page, htm
 .fig .legend b { font: 600 12px var(--mono); width: 22px; }
 .fig .flabel { position: absolute; transform: translate(-50%, -50%); font: 600 10.5px/1 var(--mono); color: #1f1c18; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
 .fig .ftitle { position: absolute; font-family: var(--serif); color: #1f1c18; }
+
+/* 局部解剖（LU / 肺经 试用原型） */
+.local-anat { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.local-anat h3 { margin: 0 0 5px; font: 600 11.5px var(--sans); color: var(--accent); letter-spacing: .03em; }
+.local-anat h3 small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+.la-row { display: grid; grid-template-columns: 42px 1fr; gap: 6px; padding: 2px 0; font-size: 12.5px; line-height: 1.45; }
+.la-row b { font-weight: 600; color: var(--muted); }
+.la-row i { font-style: normal; font: 500 11px var(--mono); color: var(--muted); white-space: nowrap; }
+.la-note { margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
